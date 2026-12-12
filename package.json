@@ -20,7 +20,7 @@
     "express": "^4.22.3",
     "imgur": "~2.5.0",
     "pg": "^8.16.3",
-    "puppeteer": "^24.0.0",
+    "puppeteer": "^26.1.0",
     "sharp": "^0.35.0"
   },
   "engines": {
