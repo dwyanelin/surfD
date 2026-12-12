@@ -9,7 +9,7 @@ jontewks/puppeteer
 https://github.com/CoffeeAndCode/puppeteer-heroku-buildpack.git
 */
 
-const images=require("images");
+const stitchImages=require("./stitchImages");
 
 module.exports=async (url, days, browser, location)=>{
 	let page;
@@ -105,25 +105,10 @@ module.exports=async (url, days, browser, location)=>{
 			imageBufferBodys.push(imageBufferBody);
 		}
 
-		let imagePageTitle=images(imageBufferPageTitle);
-		let imageHead=images(imageBufferHead);
-		let imageBodys=imageBufferBodys.map(imageBufferBody=>images(imageBufferBody));
-
-		let imageAllHeight=imagePageTitle.height();
-		imageAllHeight+=imageHead.height();
-		for(let i=0;i<days;i++){
-			imageAllHeight+=imageBodys[i].height();
-		}
-		let imageAll=images(imageHead.width(), imageAllHeight).fill(0xff, 0xff, 0xff);
-		imageAll
-		.draw(imagePageTitle, 0, 0)
-		.draw(imageHead, 0, imagePageTitle.height())
-		for(let i=0;i<days;i++){
-			imageAll
-			.draw(imageBodys[i], 0, imagePageTitle.height()+imageHead.height()+imageBodys[i].height()*i)
-		}
-		let imageAllBuffer=imageAll
-		.encode("png");
+		let imageAllBuffer=await stitchImages(
+			[imageBufferPageTitle, imageBufferHead, ...imageBufferBodys.slice(0, days)],
+			(await require("sharp")(imageBufferHead).metadata()).width
+		);
 
 		await page.close();
 		return [imageAllBuffer];

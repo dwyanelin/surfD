@@ -9,7 +9,7 @@ jontewks/puppeteer
 https://github.com/CoffeeAndCode/puppeteer-heroku-buildpack.git
 */
 
-const images=require("images");
+const stitchImages=require("./stitchImages");
 
 module.exports=async (url, browser, location)=>{
 	let page;
@@ -99,22 +99,8 @@ module.exports=async (url, browser, location)=>{
 			type: "png"
 		});
 
-		let imageTitle=images(imageBufferTitle);
-		let imageTableWeather=images(imageBufferTableWeather);
-		let imageTableWave=images(imageBufferTableWave);
-
-		let imageAllHeight=imageTitle.height()+imageTableWeather.height()+imageTableWave.height();
-
 		//較寬的當全圖寬度，並填滿白色，空的地方才不會缺一角
-		let imageAll=images(Math.max(imageTitle.width(), imageTableWeather.width(), imageTableWave.width()), imageAllHeight).fill(0xff, 0xff, 0xff);
-		//較寬的當全圖寬度，並填滿白色，空的地方才不會缺一角
-
-		imageAll
-		.draw(imageTitle, 0, 0)
-		.draw(imageTableWeather, 0, imageTitle.height())
-		.draw(imageTableWave, 0, imageTitle.height()+imageTableWeather.height())
-		let imageAllBuffer=imageAll
-		.encode("png");
+		let imageAllBuffer=await stitchImages([imageBufferTitle, imageBufferTableWeather, imageBufferTableWave]);
 
 		await page.close();
 		return [imageAllBuffer];
