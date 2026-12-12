@@ -2,10 +2,11 @@
   "name": "surfD",
   "version": "1.0.0",
   "description": "surfInformation, kfcCoupons.",
-  "main": "server.js",
+  "main": "server.ts",
   "scripts": {
-    "start": "node server",
-    "server": "node server"
+    "start": "tsx server.ts",
+    "server": "tsx server.ts",
+    "typecheck": "tsc --noEmit"
   },
   "keywords": [
     "surf",
@@ -26,5 +27,13 @@
   "engines": {
     "node": ">=20.19.0"
   },
-  "packageManager": "pnpm@12.29.0"
+  "packageManager": "pnpm@12.29.0",
+  "devDependencies": {
+    "@types/express": "^4.17.25",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "type": "module"
 }
