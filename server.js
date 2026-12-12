@@ -28,7 +28,7 @@ const config={
 	channelAccessToken: process.env.channelAccessToken,
 	channelSecret: process.env.channelSecret
 };
-const client=new line.Client(config);
+const client=new line.messagingApi.MessagingApiClient({channelAccessToken:config.channelAccessToken});
 //Step1: create your image for richmenu
 //Step2: create richmenu object
 //Step3-1: createRichMenu and get richMenuId
@@ -47,7 +47,7 @@ client.setRichMenuImage(richMenuId, fs.createReadStream('./images/richmenu.jpg')
 .then(res=>console.log(res));*/
 
 //Step4: display to "all" users
-client.setDefaultRichMenu(richMenuId);
+client.setDefaultRichMenu(richMenuId).catch(err=>console.error('setDefaultRichMenu failed', err.message));
 //create LINE SDK client and richmenu
 
 //connecting-heroku-postgres
@@ -59,7 +59,7 @@ const clientPostgres=new Client({
 		rejectUnauthorized: false
 	}
 });
-clientPostgres.connect();
+clientPostgres.connect().catch(err=>console.error('Postgres connect failed', err.message));
 //connecting-heroku-postgres
 
 //開chrome
@@ -68,7 +68,7 @@ let browser;
 (async ()=>browser=await puppeteer.launch({
 	headless: true,
 	args: ['--no-sandbox', '--disable-setuid-sandbox']
-}))();
+}))().catch(err=>console.error('Puppeteer launch failed', err.message));
 //開chrome
 
 //create Express app
@@ -201,7 +201,7 @@ async function handleEvent(event){
 	if((echo.type==="text"&&echo.text!=="")||echo.type!=="text"){
 		console.log("有進到reply");
 		console.log("===========================");
-		return client.replyMessage(event.replyToken, echo);
+		return client.replyMessage({replyToken:event.replyToken, messages:Array.isArray(echo)?echo:[echo]});
 	}
 }
 
