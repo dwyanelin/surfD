@@ -1,96 +1,90 @@
+import type { BrowserHandle, Echo, LineMessage, PostgresClient } from "./types.js";
 /*
-先截圖windy E系統的小圖預報，
-有加A才截圖3個系統的小圖預報，並附上label跟message action，
-點擊可以去觸發單一系統的小（大）圖預報
-
-1.地點
-2.小圖大圖
-3.哪個系統
+到CBW網頁，
+瀏覽器定位到預報table，並按天數定位table index，
+截圖
 */
 
-const { ImgurClient }=require('imgur');
+import { ImgurClient } from "imgur";
 const clientImgur=new ImgurClient({ clientId: "1f37d55e8774b46" });
 
-const screenshotWindy=require("./screenshotWindy");
+import screenshotCwb from "./screenshotCwb.js";
 
-module.exports=async (keyword, clientPostgres, browser)=>{
-	keyword=keyword.replace("預報", "").replace("預", "");
-	keyword=keyword.toUpperCase().replace("WINDY", "").replace("W", "");
-	//https://www.windy.com/緯度latitude/經度longitude
-	////陸續增加浪點gps，使用下方台灣浪點地圖
-	//https://www.google.com/maps/d/viewer?hl=zh-TW&mid=1Tmx-N1h9ZELKdrtxT7RxT4oK1m0bhSoq
+export default async (keyword: string, clientPostgres: PostgresClient, browser: BrowserHandle): Promise<Echo> =>{
+	keyword=keyword.toUpperCase().replace("CWB", "").replace("C", "");
+	//https://magicseaweed.com/Taiwan-Surf-Forecast/88/
 
-	let url;
-	let location;
+	let url: string;
+	let location: string;
 	if(keyword.includes("雙獅")){
-		url="https://www.windy.com/24.889/121.851";
+		url="https://www.cwb.gov.tw/V8/C/L/Surfing/Surfing.html?PID=O004";
 		location="雙獅";
 	}
 	else if(keyword.includes("臭水")){
-		url="https://www.windy.com/24.855/121.833";
+		url="https://www.cwb.gov.tw/V8/C/L/Surfing/Surfing.html?PID=O004";
 		location="臭水";
 	}
 	else if(keyword.includes("南堤")){
-		url="https://www.windy.com/24.864/121.839";
+		url="https://www.cwb.gov.tw/V8/C/L/Surfing/Surfing.html?PID=O004";
 		location="南堤";
 	}
 	else if(keyword.includes("烏石")||keyword.includes("北堤")){
-		url="https://www.windy.com/24.872/121.842";
+		url="https://www.cwb.gov.tw/V8/C/L/Surfing/Surfing.html?PID=O004";
 		location="北堤";
 	}
 	else if(keyword.includes("外澳")){
-		url="https://www.windy.com/24.880/121.846";
+		url="https://www.cwb.gov.tw/V8/C/L/Surfing/Surfing.html?PID=O004";
 		location="外澳";
 	}
 	else if(keyword.includes("梗枋")){
-		url="https://www.windy.com/24.902/121.866";
+		url="https://www.cwb.gov.tw/V8/C/L/Surfing/Surfing.html?PID=O004";
 		location="梗枋";
 	}
 	else if(keyword.includes("蜜月")||keyword.includes("大溪")){
-		url="https://www.windy.com/24.931/121.886";
+		url="https://www.cwb.gov.tw/V8/C/L/Surfing/Surfing.html?PID=O004";
 		location="蜜月";
 	}
 	else if(keyword.includes("南澳")){
-		url="https://www.windy.com/24.448/121.818";
+		url="https://www.cwb.gov.tw/V8/C/L/Surfing/Surfing.html?PID=O004";
 		location="南澳";
 	}
 	else if(keyword.includes("蘇澳")||keyword.includes("無尾")){
-		url="https://www.windy.com/24.610/121.864";
+		url="https://www.cwb.gov.tw/V8/C/L/Surfing/Surfing.html?PID=O004";
 		location="無尾";
 	}
 	else if(keyword.includes("貢寮")||keyword.includes("福隆")){
-		url="https://www.windy.com/25.020/121.949";
+		url="https://www.cwb.gov.tw/V8/C/L/Surfing/Surfing.html?PID=O003";
 		location="福隆";
 	}
 	else if(keyword.includes("金沙")){
-		url="https://www.windy.com/25.075/121.916";
+		url="https://www.cwb.gov.tw/V8/C/L/Surfing/Surfing.html?PID=O003";
 		location="金沙";
 	}
 	else if(keyword.includes("萬里")){
-		url="https://www.windy.com/25.181/121.691";
+		url="https://www.cwb.gov.tw/V8/C/L/Surfing/Surfing.html?PID=O002";
 		location="萬里";
 	}
 	else if(keyword.includes("翡翠")){
-		url="https://www.windy.com/25.188/121.687";
+		url="https://www.cwb.gov.tw/V8/C/L/Surfing/Surfing.html?PID=O002";
 		location="翡翠";
 	}
 	else if(keyword.includes("龜吼")){
-		url="https://www.windy.com/25.193/121.686";
+		url="https://www.cwb.gov.tw/V8/C/L/Surfing/Surfing.html?PID=O002";
 		location="龜吼";
 	}
 	else if(keyword.includes("金山")||keyword.includes("磺港")){
-		url="https://www.windy.com/25.231/121.644";
+		url="https://www.cwb.gov.tw/V8/C/L/Surfing/Surfing.html?PID=O001";
 		location="磺港";
 	}
 	else if(keyword.includes("中角")){
-		url="https://www.windy.com/25.241/121.634";
+		url="https://www.cwb.gov.tw/V8/C/L/Surfing/Surfing.html?PID=O001";
 		location="中角";
 	}
 	else if(keyword.includes("石門")||keyword.includes("餐廳")){
-		url="https://www.windy.com/25.288/121.531";
+		url="https://www.cwb.gov.tw/V8/C/L/Surfing/Surfing.html?PID=O001";
 		location="餐廳";
 	}
-	else if(keyword.includes("環保")){
+	/*else if(keyword.includes("環保")){
 		url="https://www.windy.com/24.008/121.647";
 		location="環保";
 	}
@@ -149,100 +143,72 @@ module.exports=async (keyword, clientPostgres, browser)=>{
 	else if(keyword.includes("都蘭")){
 		url="https://www.windy.com/22.876/121.238";
 		location="都蘭";
-	}
+	}*/
 	else if(keyword.includes("佳樂水")){
-		url="https://www.windy.com/21.987/120.848";
+		url="https://www.cwb.gov.tw/V8/C/L/Surfing/Surfing.html?PID=O010";
 		location="佳樂水";
 	}
 	else if(keyword.includes("大灣")){
-		url="https://www.windy.com/21.942/120.796";
+		url="https://www.cwb.gov.tw/V8/C/L/Surfing/Surfing.html?PID=O008";
 		location="大灣";
 	}
 	else if(keyword.includes("港仔")){////這的地點有待商榷，可跟獅頭再細分
-		url="https://www.windy.com/21.958/120.761";
+		url="https://www.cwb.gov.tw/V8/C/L/Surfing/Surfing.html?PID=O007";
 		location="港仔";
 	}
 	else if(keyword.includes("恆春")||keyword.includes("南灣")||keyword.includes("獅頭")){
-		url="https://www.windy.com/21.958/120.761";
+		url="https://www.cwb.gov.tw/V8/C/L/Surfing/Surfing.html?PID=O007";
 		location="南灣";
 	}
 	else if(keyword.toUpperCase().includes("AK")){//颱風管浪barrel高級浪點
-		url="https://www.windy.com/21.927/120.708";
+		url="https://www.cwb.gov.tw/V8/C/L/Surfing/Surfing.html?PID=O007";
 		location="AK";
 	}
-	else if(keyword.includes("旗津")){
+	/*else if(keyword.includes("旗津")){
 		url="https://www.windy.com/22.610/120.265";
 		location="旗津";
 	}
 	else if(keyword.includes("安平")||keyword.includes("漁光")){
 		url="https://www.windy.com/22.980/120.153";
 		location="漁光";
-	}
+	}*/
 	else if(keyword.includes("大甲")||keyword.includes("松柏")){
-		url="https://www.windy.com/24.432/120.617";
+		url="https://www.cwb.gov.tw/V8/C/L/Surfing/Surfing.html?PID=O005";
 		location="松柏港";
 	}
-	else if(keyword.includes("後龍")||keyword.includes("外埔")){
+	/*else if(keyword.includes("後龍")||keyword.includes("外埔")){
 		url="https://www.windy.com/24.636/120.759";
 		location="外埔";
-	}
+	}*/
 	else{
 		return {"type":"text", "text":""};
 	}
 
-	let viewport;
-	let system;
-	let locationKey;//要存postgres的key
-	if(/[egi]/i.test(keyword)){
-		viewport="大";//EGI
-		if(keyword.toUpperCase().includes("E")){
-			system="E";
-		}
-		else if(keyword.toUpperCase().includes("G")){
-			system="G";
-		}
-		else if(keyword.toUpperCase().includes("I")){
-			system="I";
-		}
-		locationKey=location+system;
-	}
-	else{
-		viewport="小";
-		if(/[a3全]/i.test(keyword)){//指定要All預報圖，就回復3個小預報圖
-			system="A";//All
-			locationKey=location+system;
-		}
-		else{//最簡單的指令，快速回復1個小預報圖
-			system="F";//Fast
-			locationKey=location;
-		}
-	}
+	let locationKey=location;//要存postgres的key
 
 	//如果有截圖locationKey
 		//如果時間<=一小時，直接取用
-			//tableName=windyImgur, columnName=id, location, imgur, created_at
+			//tableName=cwbImgur, columnName=id, location, imgur, created_at
 			//location=雙獅，imgur=url
-			//location=雙獅A，imgur=url*3
-			//location=雙獅E，imgur=url
 		//else
 			//跑截圖，update table
 	//else
 		//跑截圖，insert table
 
 	//connecting-heroku-postgres
-	return new Promise((resolve, reject)=>{
-		clientPostgres.query('SELECT location, imgur, count, created_at FROM windyImgur where location=\''+locationKey+'\';', async (err, res)=>{
+	return new Promise<Echo>((resolve, reject)=>{
+		clientPostgres.query('SELECT location, imgur, count, created_at FROM cwbImgur where location=\''+locationKey+'\';', async (err, res)=>{
 			//console.log(err, res);
 			if(err) throw err;
 
-			let imageLinks=[];
+			let imageLinks: string[]=[];
 
 			//res.rows[0]=我們要的資料，location, imgur, created_at
 			if(res.rows.length>0){//如果有截圖location
 				let row=res.rows[0];
 
 				//先update查詢次數
-				clientPostgres.query('UPDATE windyImgur SET count='+(row.count+1)+' WHERE location=\''+locationKey+'\';');
+				clientPostgres.query('UPDATE cwbImgur SET count='+(row.count+1)+' WHERE location=\''+locationKey+'\';');
 				//先update查詢次數
 
 				console.log("截圖cache建立時間：");
@@ -260,16 +226,18 @@ module.exports=async (keyword, clientPostgres, browser)=>{
 						imageLinks=[];
 
 						//跑截圖
-						let imageBuffers=await screenshotWindy(url, viewport, system, browser, location);//截圖windy波浪預報
+						////暫時只有一張截圖會跑進來，先留著以備以後可能會回傳多張
+						let imageBuffers=await screenshotCwb(url, browser, location);//截圖cwb+天數波浪預報
 
 						if(typeof imageBuffers==="undefined"){
+							//以防screenshot error，imageBuffers就會被設定成undefined
 							resolve({
 								"type": "text",
 								"text": ""
 							});
 						}
 						else{
-							console.log("有截圖cache但網址有問題，成功截圖："+location+system);
+							console.log("有截圖cache但網址有問題，成功截圖："+location);
 
 							//upload image via buffer
 							for(let i=0;i<imageBuffers.length;i++){
@@ -281,23 +249,24 @@ module.exports=async (keyword, clientPostgres, browser)=>{
 							}
 
 							//update table
-							clientPostgres.query('UPDATE windyImgur SET imgur=\''+JSON.stringify(imageLinks)+'\', created_at=to_timestamp('+Date.now()+'/1000) WHERE location=\''+locationKey+'\';');
+							clientPostgres.query('UPDATE cwbImgur SET imgur=\''+JSON.stringify(imageLinks)+'\', created_at=to_timestamp('+Date.now()+'/1000) WHERE location=\''+locationKey+'\';');
 						}
 					}
 				}
 				else{
 					console.log("跑進有截圖location，但截圖時間超過一小時的流程");
 					//跑截圖
-					let imageBuffers=await screenshotWindy(url, viewport, system, browser, location);//截圖windy波浪預報
+					let imageBuffers=await screenshotCwb(url, browser, location);//截圖cwb+天數波浪預報
 
 					if(typeof imageBuffers==="undefined"){
+						//以防screenshot error，imageBuffers就會被設定成undefined
 						resolve({
 							"type": "text",
 							"text": ""
 						});
 					}
 					else{
-						console.log("有截圖cache但時間超過，成功截圖："+location+system);
+						console.log("有截圖cache但時間超過，成功截圖："+location);
 
 						//upload image via buffer
 						for(let i=0;i<imageBuffers.length;i++){
@@ -309,23 +278,24 @@ module.exports=async (keyword, clientPostgres, browser)=>{
 						}
 
 						//update table
-						clientPostgres.query('UPDATE windyImgur SET imgur=\''+JSON.stringify(imageLinks)+'\', created_at=to_timestamp('+Date.now()+'/1000) WHERE location=\''+locationKey+'\';');
+						clientPostgres.query('UPDATE cwbImgur SET imgur=\''+JSON.stringify(imageLinks)+'\', created_at=to_timestamp('+Date.now()+'/1000) WHERE location=\''+locationKey+'\';');
 					}
 				}
 			}
 			else{
 				console.log("跑進沒有截圖location的流程");
 				//跑截圖
-				let imageBuffers=await screenshotWindy(url, viewport, system, browser, location);//截圖windy波浪預報
+				let imageBuffers=await screenshotCwb(url, browser, location);//截圖cwb+天數波浪預報
 
 				if(typeof imageBuffers==="undefined"){
+					//以防screenshot error，imageBuffers就會被設定成undefined
 					resolve({
 						"type": "text",
 						"text": ""
 					});
 				}
 				else{
-					console.log("沒有截圖cache，成功截圖"+location+system);
+					console.log("沒有截圖cache，成功截圖"+location);
 
 					//upload image via buffer
 					for(let i=0;i<imageBuffers.length;i++){
@@ -337,110 +307,16 @@ module.exports=async (keyword, clientPostgres, browser)=>{
 					}
 
 					//insert table
-					clientPostgres.query('INSERT INTO windyImgur(location, imgur) VALUES (\''+locationKey+'\', \''+JSON.stringify(imageLinks)+'\');');
+					clientPostgres.query('INSERT INTO cwbImgur(location, imgur) VALUES (\''+locationKey+'\', \''+JSON.stringify(imageLinks)+'\');');
 				}
 			}
 
-			if(viewport==="大"){
-				resolve({
-					"type": "image",
-					"originalContentUrl": imageLinks[0],
-					"previewImageUrl": imageLinks[0]
-				});
-			}
-			else{
-				if(system==="A"){
-					resolve({
-						"type": "template",
-						"altText": location+"windy預報",
-						"template": {
-							"type": "image_carousel",
-							"columns": [{
-								"imageUrl": imageLinks[0],
-								"action": {
-									"type": "message",
-									"label": "預報"+location+"ECMWF",
-									"text": "W"+location+"E"
-								}
-							},
-							{
-								"imageUrl": imageLinks[1],
-								"action": {
-									"type": "message",
-									"label": "預報"+location+"GFS",
-									"text": "W"+location+"G"
-								}
-							},
-							{
-								"imageUrl": imageLinks[2],
-								"action": {
-									"type": "message",
-									"label": "預報"+location+"ICON",
-									"text": "W"+location+"I"
-								}
-							}]
-						}
-					});
-				}
-				else{
-					resolve({
-						"type": "image",
-						"originalContentUrl": imageLinks[0],
-						"previewImageUrl": imageLinks[0]
-					});
-				}
-			}
+			resolve({
+				"type": "image",
+				"originalContentUrl": imageLinks[0],
+				"previewImageUrl": imageLinks[0]
+			});
 		});
 		//connecting-heroku-postgres
 	});
-
-
-
-
-	//以下是以前想法暫時留存
-	/*let imageObjectArray=imageLinks.map(imageLink=>({//覺得有更好的流程
-		"type": "image",
-		"originalContentUrl": imageLink,
-		"previewImageUrl": imageLink
-	}));
-
-	return imageObjectArray;
-
-	return {//這樣使用者不能點圖片放大，看不清楚
-		"type": "flex",
-		"altText": "surf forecast",
-		"contents": {
-			"type": "carousel",
-			"contents": [{
-				"type": "bubble",
-				"hero": {
-					"type": "image",
-					"url": imageLinks[0],
-					"size": "full",
-					"aspectRatio": "4:3",
-					"aspectMode": "cover"
-				}
-			},
-			{
-				"type": "bubble",
-				"hero": {
-					"type": "image",
-					"url": imageLinks[1],
-					"size": "full",
-					"aspectRatio": "4:3",
-					"aspectMode": "cover"
-				}
-			},
-			{
-				"type": "bubble",
-				"hero": {
-					"type": "image",
-					"url": imageLinks[2],
-					"size": "full",
-					"aspectRatio": "4:3",
-					"aspectMode": "cover"
-				}
-			}]
-		}
-	};*/
 };

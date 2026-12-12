@@ -1,38 +1,39 @@
+import type { BrowserHandle, Echo } from "./modules/types.js";
 /*
 client.replyMessage(event.replyToken, echo);
 echo可以是單一個message object
 也可以是message object array
 */
 
-const help=require("./modules/help");
-const about=require("./modules/about");
+import help from "./modules/help.js";
+import about from "./modules/about.js";
 
 //ftsburl
-const windy=require("./modules/windy");
-const msw=require("./modules/msw");
-const cwb=require("./modules/cwb");
-const tide=require("./modules/tide");
-const sun=require("./modules/sun");
-const business=require("./modules/business");
-const businessInformation=require("./modules/businessInformation");
-const uv=require("./modules/uv");
-const radar=require("./modules/radar");
-const live=require("./modules/live");
+import windy from "./modules/windy.js";
+import msw from "./modules/msw.js";
+import cwb from "./modules/cwb.js";
+import tide from "./modules/tide.js";
+import sun from "./modules/sun.js";
+import business from "./modules/business.js";
+import businessInformation from "./modules/businessInformation.js";
+import uv from "./modules/uv.js";
+import radar from "./modules/radar.js";
+import live from "./modules/live.js";
 
-const tideDangerous=require("./modules/tideDangerous");
-const kfc=require("./modules/kfc");
+import tideDangerous from "./modules/tideDangerous.js";
+import kfc from "./modules/kfc.js";
 
 //create LINE SDK client and richmenu
-const line=require('@line/bot-sdk');
+import * as line from "@line/bot-sdk";
 const config={
-	channelAccessToken: process.env.channelAccessToken,
-	channelSecret: process.env.channelSecret
+	channelAccessToken: process.env.channelAccessToken ?? "",
+	channelSecret: process.env.channelSecret ?? ""
 };
 const client=new line.messagingApi.MessagingApiClient({channelAccessToken:config.channelAccessToken});
 //Step1: create your image for richmenu
 //Step2: create richmenu object
 //Step3-1: createRichMenu and get richMenuId
-/*const richmenu=require("./modules/richmenu");
+/*import richmenu from "./modules/richmenu.js";
 client.createRichMenu(richmenu)
 .then(richMenuId=>{
 	console.log("richMenuId: "+richMenuId)
@@ -42,16 +43,16 @@ client.createRichMenu(richmenu)
 const richMenuId='richmenu-126b9788deb92459b5e8df163d2273e7';
 
 //Step3-2: setRichMenuImage: upload image for RichMenu
-/*const fs=require('fs');
+/*import fs from "fs";
 client.setRichMenuImage(richMenuId, fs.createReadStream('./images/richmenu.jpg'))
 .then(res=>console.log(res));*/
 
 //Step4: display to "all" users
-client.setDefaultRichMenu(richMenuId).catch(err=>console.error('setDefaultRichMenu failed', err.message));
+client.setDefaultRichMenu(richMenuId).catch((err: Error)=>console.error('setDefaultRichMenu failed', err.message));
 //create LINE SDK client and richmenu
 
 //connecting-heroku-postgres
-const {Client}=require('pg');
+import { Client } from "pg";
 
 const clientPostgres=new Client({
 	connectionString: process.env.DATABASE_URL,
@@ -59,21 +60,21 @@ const clientPostgres=new Client({
 		rejectUnauthorized: false
 	}
 });
-clientPostgres.connect().catch(err=>console.error('Postgres connect failed', err.message));
+clientPostgres.connect().catch((err: Error)=>console.error('Postgres connect failed', err.message));
 //connecting-heroku-postgres
 
 //開chrome
-const puppeteer=require('puppeteer');
-let browser;
+import puppeteer from "puppeteer";
+let browser: BrowserHandle;
 (async ()=>browser=await puppeteer.launch({
 	headless: true,
 	args: ['--no-sandbox', '--disable-setuid-sandbox']
-}))().catch(err=>console.error('Puppeteer launch failed', err.message));
+}))().catch((err: Error)=>console.error('Puppeteer launch failed', err.message));
 //開chrome
 
 //create Express app
 //about Express itself: <https://expressjs.com/>
-var express=require('express');
+import express from "express";
 const app=express();
 //create Express app
 
@@ -91,14 +92,13 @@ app.post('/callback', line.middleware(config), (req, res)=>{
 });
 
 //event handler
-async function handleEvent(event){
+async function handleEvent(event: line.webhook.Event){
 	if(event.type!=='message'||event.message.type!=='text'){
 		//ignore non-text-message event
 		return Promise.resolve(null);
 	}
 
-	let keyword;
-	let echo;
+	let echo: Echo | void;
 	if(event.message.text.toUpperCase()==="HELP"||event.message.text==="使用教學"){
 		echo=help;
 	}
@@ -198,10 +198,15 @@ async function handleEvent(event){
 	console.log("===========================");
 
 	//use reply API
-	if((echo.type==="text"&&echo.text!=="")||echo.type!=="text"){
+	if(echo===undefined){
+		throw new Error("echo is undefined");
+	}
+	const single=Array.isArray(echo)?undefined:echo;
+	if(single===undefined||single.type!=="text"||single.text!==""){
 		console.log("有進到reply");
 		console.log("===========================");
-		return client.replyMessage({replyToken:event.replyToken, messages:Array.isArray(echo)?echo:[echo]});
+		const messages=(Array.isArray(echo)?echo:[echo]) as line.messagingApi.Message[];
+		return client.replyMessage({replyToken:event.replyToken ?? "", messages});
 	}
 }
 

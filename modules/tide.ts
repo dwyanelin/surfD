@@ -1,17 +1,18 @@
-const axios=require('axios');
+import type { LineMessage } from "./types.js";
+import axios from "axios";
 const options={
 	headers: {
 		'accept-language': ' zh-TW,zh;q=0.9,en-US;q=0.8,en;q=0.7',
 		'user-agent': ' Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/75.0.3770.142 Safari/537.36',
 	}
 }
-const cheerio=require('cheerio');
+import * as cheerio from "cheerio";
 
-module.exports=async (keyword)=>{
+export default async (keyword: string): Promise<LineMessage> =>{
 	keyword=keyword.replace("潮汐", "").replace("潮", "");
 	keyword=keyword.toUpperCase().replace("TIDE", "").replace("T", "");
 
-	let url;
+	let url: string;
 	if(keyword.includes("頭城")||keyword.includes("臭水")||keyword.includes("南堤")||keyword.includes("烏石")||keyword.includes("北堤")||keyword.includes("外澳")||keyword.includes("雙獅")||keyword.includes("梗枋")||keyword.includes("蜜月")||keyword.includes("大溪")){
 		url="https://www.cwb.gov.tw/V8/C/M/Fishery/tide_30day_MOD/T000204.html";
 	}
@@ -73,13 +74,8 @@ module.exports=async (keyword)=>{
 	let res=await axios.get(url, options);
 	const $=cheerio.load(res.data);
 
-	let days=keyword.match(/\d+$/);
-	if(days===null){
-		days=1;
-	}
-	else{
-		days=days[0];
-	}
+	const daysMatch=keyword.match(/\d+$/);
+	let days: number = daysMatch===null ? 1 : Number(daysMatch[0]);
 
 	//地點
 	let title=$("h2[class=\"text-center\"]");
@@ -89,7 +85,7 @@ module.exports=async (keyword)=>{
 
 	let text=locationName;
 
-	let previousLast;
+	let previousLast = "";
 	for(let day=1;day<=days;day++){
 		//抓日期（星期）+潮差
 		let tideDifference=$($(".orange-text").get(day-1)).parent().text();
@@ -115,7 +111,7 @@ module.exports=async (keyword)=>{
 
 		previousLast="\n"+$(tides.get(tides.length-1)).text()+" "+$(tideHeight.get(tides.length-1)).text()+"cm "+$(times.get(tides.length-1)).text();
 	}
-	if(days==="31"){
+	if(days===31){
 		text+=previousLast;
 	}
 

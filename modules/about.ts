@@ -1,3 +1,5 @@
+import type { LineTextMessage } from "./types.js";
+
 /*
 5ac21d59031a6752fb806d5d outdoor貼圖
 151衝浪
@@ -15,7 +17,7 @@
 229下雨
 */
 
-module.exports={//ftsburl
+const about: Record<string, LineTextMessage> = {//ftsburl
 	forecast:{
 		"type": "text",
 		"text": "查詢預報$的格式：\nW+浪點+(可不填)「A(All)或G(GFS)或I(ICON)」、\nM+浪點+(可不填)「天數1~7」、\nC+浪點\n\n例如：\n「W雙獅」、「W佳樂水A」、「M金樽」、「M翡翠3」、「C南灣」\n\n陸續增加全台浪點$",
@@ -107,3 +109,5 @@ module.exports={//ftsburl
 		"wrap": true
 	}
 };
+
+export default about;

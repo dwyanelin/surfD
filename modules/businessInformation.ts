@@ -1,4 +1,6 @@
-module.exports={
+import type { BusinessInfo } from "./types.js";
+
+const businessInformation: Record<string, BusinessInfo> = {
 	NamiaruSurfStudio:{
 		name:"Namiarusurfstudio•有浪嗎海浪衝浪工作室",
 		imageUrl:"https://namiaru.yibnb.com/images/bg.jpg",
@@ -286,3 +288,5 @@ module.exports={
 		facebookUrl:"https://www.facebook.com/DouNiWanZi"
 	}*/
 };
+
+export default businessInformation;

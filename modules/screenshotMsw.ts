@@ -1,3 +1,6 @@
+import type { ElementHandle } from "puppeteer";
+import sharp from "sharp";
+import type { BrowserHandle, Echo, LineMessage, PostgresClient } from "./types.js";
 /*
 heroku buildpacks:add heroku/nodejs
 heroku buildpacks:set https://github.com/CoffeeAndCode/puppeteer-heroku-buildpack.git
@@ -9,13 +12,13 @@ jontewks/puppeteer
 https://github.com/CoffeeAndCode/puppeteer-heroku-buildpack.git
 */
 
-const stitchImages=require("./stitchImages");
+import stitchImages from "./stitchImages.js";
 
-module.exports=async (url, days, browser, location)=>{
-	let page;
+export default async (url: string, days: number, browser: BrowserHandle, location: string): Promise<Buffer[] | undefined> =>{
+	let page: Awaited<ReturnType<NonNullable<BrowserHandle>["newPage"]>> | undefined;
 	try{
-		page=await browser.newPage();
-		let pages=await browser.pages();
+		page=await browser!.newPage();
+		let pages=await browser!.pages();
 		//console.log(pages);
 		console.log("browser開啟的page數量(msw)："+pages.length);
 
@@ -48,7 +51,7 @@ module.exports=async (url, days, browser, location)=>{
 		const rectPageTitle=await page.evaluate(el=>{
 			const {top, left, width, height}=el.getBoundingClientRect();
 			return {top, left, width, height};
-		}, pageTitle);
+		}, pageTitle!);
 		//console.log(rectPageTitle);
 		const imageBufferPageTitle=await page.screenshot({
 			clip: {
@@ -64,7 +67,7 @@ module.exports=async (url, days, browser, location)=>{
 		const rectHead=await page.evaluate(el=>{
 			const {top, left, width, height}=el.getBoundingClientRect();
 			return {top, left, width, height};
-		}, thead);
+		}, thead!);
 		//console.log(rectHead);
 		const imageBufferHead=await page.screenshot({
 			clip: {
@@ -76,22 +79,22 @@ module.exports=async (url, days, browser, location)=>{
 			type: "png"
 		});
 
-		let nowElement=thead;
-		let imageBufferBodys=[];
+		let nowElement: ElementHandle<Element> | null = thead;
+		let imageBufferBodys: Uint8Array[]=[];
 		for(let i=0;i<days;i++){
-			const tbody=await page.evaluateHandle(el=>el.nextElementSibling, nowElement);
+			const tbody=await page.evaluateHandle(el=>el.nextElementSibling, nowElement!) as ElementHandle<Element>;
 			nowElement=tbody;
 			const rectBody=await page.evaluate(el=>{
 				const {top, left, width, height}=el.getBoundingClientRect();
 				return {top, left, width, height};
-			}, tbody);
+			}, tbody!);
 			//console.log(rectBody);
 
 			const lastTr=(await tbody.$$(':scope > tr:last-child'))[0];
 			const rectBodyLastTr=await page.evaluate(el=>{
 				const {top, left, width, height}=el.getBoundingClientRect();
 				return {top, left, width, height};
-			}, lastTr);
+			}, lastTr!);
 			//console.log(rectBodyLastTr);
 			const imageBufferBody=await page.screenshot({
 				clip: {
@@ -107,7 +110,7 @@ module.exports=async (url, days, browser, location)=>{
 
 		let imageAllBuffer=await stitchImages(
 			[imageBufferPageTitle, imageBufferHead, ...imageBufferBodys.slice(0, days)],
-			(await require("sharp")(imageBufferHead).metadata()).width
+			(await sharp(imageBufferHead).metadata()).width
 		);
 
 		await page.close();

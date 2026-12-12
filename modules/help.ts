@@ -1,3 +1,5 @@
+import type { LineTextMessage } from "./types.js";
+
 /*
 5ac21d59031a6752fb806d5d outdoor貼圖
 151衝浪
@@ -16,7 +18,7 @@
 229下雨
 */
 
-module.exports={//ftsburl
+const help: LineTextMessage = {//ftsburl
 	"type":"text",
 	"text":"$ 輸入「W浪點」或「M浪點」或「C浪點」可看浪點預報，例如「W雙獅」$$或「M金樽」或「C佳樂水」\n\n$ 輸入「T浪點」可看浪點潮汐\n\n$ 輸入「S浪點」可看浪點日出日落時間\n\n$ 輸入「B店家」可看店家資訊\n$ 輸入「BList」可看店家列表\n\n$ 輸入「U」可看全台紫外線\n\n$ 輸入「R」可看全台雷達回波（即時降雨）\n\n$ 輸入「L浪點」可看浪點直播\n\n$ 輸入「/A」可看所有功能個別詳細說明指令",
 	"emojis": [{
@@ -66,3 +68,5 @@ module.exports={//ftsburl
 	}],
 	"wrap": true
 };
+
+export default help;

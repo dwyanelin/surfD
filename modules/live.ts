@@ -1,8 +1,9 @@
-module.exports=(keyword)=>{
+import type { LineMessage } from "./types.js";
+export default (keyword: string): LineMessage =>{
 	keyword=keyword.replace("直播", "").replace("直", "");
 	keyword=keyword.toUpperCase().replace("LIVE", "").replace("L", "");
 
-	let echo;
+	let echo: LineMessage;
 	if(keyword.includes("金樽")){
 		echo={"type":"text", "text":"https://www.youtube.com/watch?v=q3KJt-SZc2s"};
 	}

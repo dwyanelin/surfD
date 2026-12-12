@@ -1,3 +1,4 @@
+import type { BrowserHandle, Echo, LineMessage, PostgresClient } from "./types.js";
 /*
 heroku buildpacks:add heroku/nodejs
 heroku buildpacks:set https://github.com/CoffeeAndCode/puppeteer-heroku-buildpack.git
@@ -9,15 +10,15 @@ jontewks/puppeteer
 https://github.com/CoffeeAndCode/puppeteer-heroku-buildpack.git
 */
 
-module.exports=async (url, viewport, system, browser, location)=>{
+export default async (url: string, viewport: string, system: string, browser: BrowserHandle, location: string): Promise<Buffer[] | undefined> =>{
 	/*const browser=await puppeteer.launch({
 		headless: true,
 		args: ['--no-sandbox', '--disable-setuid-sandbox']
 	});*/
-	let page;
+	let page: Awaited<ReturnType<NonNullable<BrowserHandle>["newPage"]>> | undefined;
 	try{
-		page=await browser.newPage();
-		let pages=await browser.pages();
+		page=await browser!.newPage();
+		let pages=await browser!.pages();
 		//console.log(pages);
 		console.log("browser開啟的page數量："+pages.length);
 
@@ -55,80 +56,80 @@ module.exports=async (url, viewport, system, browser, location)=>{
 		if(system==="E"){
 			await page.goto(url, {"waitUntil": "networkidle0"});
 			const button1=await page.$('[data-do="set,waves"]');
-			await button1.evaluate(b=>b.click());
+			await button1!.evaluate(b=>(b as HTMLElement).click());
 			await page.waitForNavigation();
 			const button11=await page.$('[data-do="set,ecmwfWaves"]');
-			await button11.evaluate(b=>b.click());
+			await button11!.evaluate(b=>(b as HTMLElement).click());
 			await page.waitForNavigation();
 			//metric,wind//風速單位，按兩下
 			//metric,waves//浪高單位，按一下
 			const button12=await page.$('[data-do="metric,wind"]');
-			await button12.evaluate(b=>{
-				b.click();
-				b.click();
+			await button12!.evaluate(b=>{
+				(b as HTMLElement).click();
+				(b as HTMLElement).click();
 			});
 			await page.waitForNavigation();
 			const button13=await page.$('[data-do="metric,waves"]');
-			await button13.evaluate(b=>b.click());
+			await button13!.evaluate(b=>(b as HTMLElement).click());
 			await page.waitForNavigation();
 			const imageBufferE=await page.screenshot({
 				fullPage: true,
 				type: "png"
 			});
 			await page.close();
-			return [imageBufferE];
+			return [Buffer.from(imageBufferE)];
 		}
 		else if(system==="G"){
 			await page.goto(url, {"waitUntil": "networkidle0"});
 			const button1=await page.$('[data-do="set,waves"]');
-			await button1.evaluate(b=>b.click());
+			await button1!.evaluate(b=>(b as HTMLElement).click());
 			await page.waitForNavigation();
 			const button11=await page.$('[data-do="set,gfsWaves"]');
-			await button11.evaluate(b=>b.click());
+			await button11!.evaluate(b=>(b as HTMLElement).click());
 			await page.waitForNavigation();
 			//metric,wind//風速單位，按兩下
 			//metric,waves//浪高單位，按一下
 			const button12=await page.$('[data-do="metric,wind"]');
-			await button12.evaluate(b=>{
-				b.click();
-				b.click();
+			await button12!.evaluate(b=>{
+				(b as HTMLElement).click();
+				(b as HTMLElement).click();
 			});
 			await page.waitForNavigation();
 			const button13=await page.$('[data-do="metric,waves"]');
-			await button13.evaluate(b=>b.click());
+			await button13!.evaluate(b=>(b as HTMLElement).click());
 			await page.waitForNavigation();
 			const imageBufferG=await page.screenshot({
 				fullPage: true,
 				type: "png"
 			});
 			await page.close();
-			return [imageBufferG];
+			return [Buffer.from(imageBufferG)];
 		}
 		else if(system==="I"){
 			await page.goto(url, {"waitUntil": "networkidle0"});
 			const button1=await page.$('[data-do="set,waves"]');
-			await button1.evaluate(b=>b.click());
+			await button1!.evaluate(b=>(b as HTMLElement).click());
 			await page.waitForNavigation();
 			const button11=await page.$('[data-do="set,iconWaves"]');
-			await button11.evaluate(b=>b.click());
+			await button11!.evaluate(b=>(b as HTMLElement).click());
 			await page.waitForNavigation();
 			//metric,wind//風速單位，按兩下
 			//metric,waves//浪高單位，按一下
 			const button12=await page.$('[data-do="metric,wind"]');
-			await button12.evaluate(b=>{
-				b.click();
-				b.click();
+			await button12!.evaluate(b=>{
+				(b as HTMLElement).click();
+				(b as HTMLElement).click();
 			});
 			await page.waitForNavigation();
 			const button13=await page.$('[data-do="metric,waves"]');
-			await button13.evaluate(b=>b.click());
+			await button13!.evaluate(b=>(b as HTMLElement).click());
 			await page.waitForNavigation();
 			const imageBufferI=await page.screenshot({
 				fullPage: true,
 				type: "png"
 			});
 			await page.close();
-			return [imageBufferI];
+			return [Buffer.from(imageBufferI)];
 		}
 		else if(system==="A"){
 			//粒子動畫關掉，增加執行速度
@@ -136,7 +137,7 @@ module.exports=async (url, viewport, system, browser, location)=>{
 			const menu=await page.$('[data-do="rqstOpen,menu"]');
 			//console.log(menu);
 			if(menu!==null){
-				await menu.evaluate(b=>b.click());
+				await menu!.evaluate(b=>(b as HTMLElement).click());
 				await page.waitForNavigation();
 			}
 			const particles=await page.$('[id="menu-check-particles"]');
@@ -145,7 +146,7 @@ module.exports=async (url, viewport, system, browser, location)=>{
 				const className=await (await particles.getProperty('className')).jsonValue();
 				console.log(className);
 				if(!className.includes("off")){
-					await particles.evaluate(b=>b.click());
+					await particles!.evaluate(b=>(b as HTMLElement).click());
 					await page.waitForNavigation();
 				}
 			}
@@ -153,35 +154,35 @@ module.exports=async (url, viewport, system, browser, location)=>{
 
 			await page.goto(url, {"waitUntil": "networkidle0"});
 			const button1=await page.$('[data-do="set,waves"]');
-			await button1.evaluate(b=>b.click());
+			await button1!.evaluate(b=>(b as HTMLElement).click());
 			await page.waitForNavigation();
 			const button11=await page.$('[data-do="set,ecmwfWaves"]');
-			await button11.evaluate(b=>b.click());
+			await button11!.evaluate(b=>(b as HTMLElement).click());
 			await page.waitForNavigation();
 			//metric,wind//風速單位，按兩下
 			//metric,waves//浪高單位，按一下
 			const button12=await page.$('[data-do="metric,wind"]');
-			await button12.evaluate(b=>{
-				b.click();
-				b.click();
+			await button12!.evaluate(b=>{
+				(b as HTMLElement).click();
+				(b as HTMLElement).click();
 			});
 			await page.waitForNavigation();
 			const button13=await page.$('[data-do="metric,waves"]');
-			await button13.evaluate(b=>b.click());
+			await button13!.evaluate(b=>(b as HTMLElement).click());
 			await page.waitForNavigation();
 			const imageBuffer1=await page.screenshot({
 				fullPage: true,
 				type: "png"
 			});
 			const button2=await page.$('[data-do="set,gfsWaves"]');
-			await button2.evaluate(b=>b.click());
+			await button2!.evaluate(b=>(b as HTMLElement).click());
 			await page.waitForNavigation();
 			const imageBuffer2=await page.screenshot({
 				fullPage: true,
 				type: "png"
 			});
 			const button3=await page.$('[data-do="set,iconWaves"]');
-			await button3.evaluate(b=>b.click());
+			await button3!.evaluate(b=>(b as HTMLElement).click());
 			await page.waitForNavigation();
 			const imageBuffer3=await page.screenshot({
 				fullPage: true,
@@ -189,7 +190,7 @@ module.exports=async (url, viewport, system, browser, location)=>{
 			});
 
 			await page.close();
-			return [imageBuffer1, imageBuffer2, imageBuffer3];
+			return [Buffer.from(imageBuffer1), Buffer.from(imageBuffer2), Buffer.from(imageBuffer3)];
 		}
 		else{
 			//粒子動畫關掉，增加執行速度
@@ -197,7 +198,7 @@ module.exports=async (url, viewport, system, browser, location)=>{
 			const menu=await page.$('[data-do="rqstOpen,menu"]');
 			//console.log(menu);
 			if(menu!==null){
-				await menu.evaluate(b=>b.click());
+				await menu!.evaluate(b=>(b as HTMLElement).click());
 				await page.waitForNavigation();
 			}
 			const particles=await page.$('[id="menu-check-particles"]');
@@ -206,7 +207,7 @@ module.exports=async (url, viewport, system, browser, location)=>{
 				const className=await (await particles.getProperty('className')).jsonValue();
 				console.log(className);
 				if(!className.includes("off")){
-					await particles.evaluate(b=>b.click());
+					await particles!.evaluate(b=>(b as HTMLElement).click());
 					await page.waitForNavigation();
 				}
 			}
@@ -214,21 +215,21 @@ module.exports=async (url, viewport, system, browser, location)=>{
 
 			await page.goto(url, {"waitUntil": "networkidle0"});
 			const button1=await page.$('[data-do="set,waves"]');
-			await button1.evaluate(b=>b.click());
+			await button1!.evaluate(b=>(b as HTMLElement).click());
 			await page.waitForNavigation();
 			const button11=await page.$('[data-do="set,ecmwfWaves"]');
-			await button11.evaluate(b=>b.click());
+			await button11!.evaluate(b=>(b as HTMLElement).click());
 			await page.waitForNavigation();
 			//metric,wind//風速單位，按兩下
 			//metric,waves//浪高單位，按一下
 			const button12=await page.$('[data-do="metric,wind"]');
-			await button12.evaluate(b=>{
-				b.click();
-				b.click();
+			await button12!.evaluate(b=>{
+				(b as HTMLElement).click();
+				(b as HTMLElement).click();
 			});
 			await page.waitForNavigation();
 			const button13=await page.$('[data-do="metric,waves"]');
-			await button13.evaluate(b=>b.click());
+			await button13!.evaluate(b=>(b as HTMLElement).click());
 			await page.waitForNavigation();
 			const imageBufferE=await page.screenshot({
 				fullPage: true,
@@ -236,7 +237,7 @@ module.exports=async (url, viewport, system, browser, location)=>{
 			});
 
 			await page.close();
-			return [imageBufferE];
+			return [Buffer.from(imageBufferE)];
 		}
 	}
 	catch(error){

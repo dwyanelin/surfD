@@ -1,14 +1,14 @@
-const sharp=require("sharp");
+import sharp from "sharp";
 
 // Vertically stitch PNG buffers on a white canvas (replaces the unmaintained
 // `images` package). Width defaults to the widest input image.
-module.exports=async (buffers, width)=>{
+export default async (buffers: Uint8Array[], width?: number): Promise<Buffer> =>{
 	const metas=await Promise.all(buffers.map(buffer=>sharp(buffer).metadata()));
-	const canvasWidth=width||Math.max(...metas.map(meta=>meta.width));
-	const canvasHeight=metas.reduce((sum, meta)=>sum+meta.height, 0);
+	const canvasWidth=width||Math.max(...metas.map(meta=>meta.width ?? 0));
+	const canvasHeight=metas.reduce((sum, meta)=>sum+(meta.height ?? 0), 0);
 	let top=0;
 	const composite=buffers.map((input, i)=>{
-		const item={input, left:0, top};
+		const item={input: Buffer.from(input), left:0, top};
 		top+=metas[i].height;
 		return item;
 	});

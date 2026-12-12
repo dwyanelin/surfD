@@ -1,7 +1,8 @@
-const businessFlexMessage=require("./businessFlexMessage");
-const businessInformation=require("./businessInformation");
+import type { LineMessage } from "./types.js";
+import businessFlexMessage from "./businessFlexMessage.js";
+import businessInformation from "./businessInformation.js";
 
-module.exports=(keyword)=>{
+export default (keyword: string): LineMessage =>{
 	keyword=keyword.replace("店家", "").replace("店", "");
 	keyword=keyword.toUpperCase().replace("BUSINESS", "").replace("B", "");
 

@@ -1,14 +1,15 @@
+import type { BrowserHandle, Echo, LineMessage, PostgresClient } from "./types.js";
 /*
 到中央氣象局衝浪網頁：https://www.cwb.gov.tw/V8/C/L/Surfing/Surfing.html?PID=O004，
 跑完網頁之後擷取class="GT_Sunrise", class="GT_Sunset"
 */
 
-module.exports=async (keyword, browser)=>{
+export default async (keyword: string, browser: BrowserHandle): Promise<Echo | undefined> =>{
 	keyword=keyword.replace("日出", "").replace("日落", "").replace("日", "");
 	keyword=keyword.toUpperCase().replace("SUN", "").replace("S", "");
 
-	let url;
-	let location;
+	let url: string;
+	let location: string;
 	if(keyword.includes("雙獅")){
 		url="https://www.cwb.gov.tw/V8/C/L/Surfing/Surfing.html?PID=O004";
 		location="雙獅";
@@ -177,10 +178,10 @@ module.exports=async (keyword, browser)=>{
 		return {"type":"text", "text":""};
 	}
 
-	let page;
+	let page: Awaited<ReturnType<NonNullable<BrowserHandle>["newPage"]>> | undefined;
 	try{
-		page=await browser.newPage();
-		let pages=await browser.pages();
+		page=await browser!.newPage();
+		let pages=await browser!.pages();
 		//console.log(pages);
 		console.log("browser開啟的page數量(sun)："+pages.length);
 
@@ -203,8 +204,8 @@ module.exports=async (keyword, browser)=>{
 		const sunrise=await page.$('[class="GT_Sunrise"]');
 		const sunset=await page.$('[class="GT_Sunset"]');
 
-		let sunriseTimeString=await sunrise.evaluate(el=>el.textContent);
-		let sunsetTimeString=await sunset.evaluate(el=>el.textContent);
+		let sunriseTimeString=await sunrise!.evaluate(el=>el.textContent);
+		let sunsetTimeString=await sunset!.evaluate(el=>el.textContent);
 
 		await page.close();
 		return {

@@ -1,13 +1,14 @@
-const axios=require('axios');
+import type { LineMessage } from "./types.js";
+import axios from "axios";
 const options={
 	headers: {
 		'accept-language': ' zh-TW,zh;q=0.9,en-US;q=0.8,en;q=0.7',
 		'user-agent': ' Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/75.0.3770.142 Safari/537.36',
 	}
 }
-const cheerio=require('cheerio');
+import * as cheerio from "cheerio";
 
-module.exports=async (keyword)=>{
+export default async (keyword: string): Promise<LineMessage | void> =>{
 	keyword=keyword.replace("肯德基", "").replace("肯", "");
 	keyword=keyword.toUpperCase().replace("KFC", "").replace("K", "");
 
@@ -16,8 +17,8 @@ module.exports=async (keyword)=>{
 		//內容、價格、日期跟圖片
 		const $=cheerio.load(res.data);
 		let content=$(".card-text.mb-3").text().trim();
-		let price=$(".mx-2")[0].children[0].data.trim();
-		let date=$(".text-muted")[0].children[0].data.trim();
+		let price=($(".mx-2")[0].children[0] as unknown as { data: string }).data.trim();
+		let date=($(".text-muted")[0].children[0] as unknown as { data: string }).data.trim();
 		let image=$(".card-img-bottom")[0].attribs["data-src"];
 		/*console.log("===========================");
 		console.log({content, price, date, image});
@@ -27,11 +28,11 @@ module.exports=async (keyword)=>{
 		//content
 		//date
 
-		return {
+		const message: LineMessage = {
 			"type": "flex",
 			"altText": keyword,
 			"contents": {
-				"type": "bubble",
+				"type": "bubble" as const,
 				"header": {
 					"type": "box",
 					"layout": "horizontal",
@@ -70,6 +71,7 @@ module.exports=async (keyword)=>{
 				}
 			}
 		};
+		return message;
 	})
 	.catch(err => console.log(err));
 }

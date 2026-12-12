@@ -1,3 +1,4 @@
+import type { BrowserHandle, Echo, LineMessage, PostgresClient } from "./types.js";
 /*
 heroku buildpacks:add heroku/nodejs
 heroku buildpacks:set https://github.com/CoffeeAndCode/puppeteer-heroku-buildpack.git
@@ -9,13 +10,13 @@ jontewks/puppeteer
 https://github.com/CoffeeAndCode/puppeteer-heroku-buildpack.git
 */
 
-const stitchImages=require("./stitchImages");
+import stitchImages from "./stitchImages.js";
 
-module.exports=async (url, browser, location)=>{
-	let page;
+export default async (url: string, browser: BrowserHandle, location: string): Promise<Buffer[] | undefined> =>{
+	let page: Awaited<ReturnType<NonNullable<BrowserHandle>["newPage"]>> | undefined;
 	try{
-		page=await browser.newPage();
-		let pages=await browser.pages();
+		page=await browser!.newPage();
+		let pages=await browser!.pages();
 		//console.log(pages);
 		console.log("browser開啟的page數量(cwb)："+pages.length);
 
@@ -55,7 +56,7 @@ module.exports=async (url, browser, location)=>{
 		const rectTitle=await page.evaluate(el=>{
 			const {top, left, width, height}=el.getBoundingClientRect();
 			return {top, left, width, height};
-		}, title);
+		}, title!);
 		//console.log(rectTitle);
 		const imageBufferTitle=await page.screenshot({
 			clip: {
@@ -71,7 +72,7 @@ module.exports=async (url, browser, location)=>{
 		const rectTableWeather=await page.evaluate(el=>{
 			const {top, left, width, height}=el.getBoundingClientRect();
 			return {top, left, width, height};
-		}, tableWeather);
+		}, tableWeather!);
 		//console.log(rectTableWeather);
 		const imageBufferTableWeather=await page.screenshot({
 			clip: {
@@ -87,7 +88,7 @@ module.exports=async (url, browser, location)=>{
 		const rectTableWave=await page.evaluate(el=>{
 			const {top, left, width, height}=el.getBoundingClientRect();
 			return {top, left, width, height};
-		}, tableWave);
+		}, tableWave!);
 		//console.log(rectTableWave);
 		const imageBufferTableWave=await page.screenshot({
 			clip: {

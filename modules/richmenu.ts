@@ -1,4 +1,6 @@
-module.exports={//ftsburl
+import type { messagingApi } from "@line/bot-sdk";
+
+const richmenu: messagingApi.RichMenuRequest = {//ftsburl
 	"size": {
 		"width": 1080,
 		"height": 728
@@ -85,3 +87,5 @@ module.exports={//ftsburl
 		}
 	}]
 };
+
+export default richmenu;
