@@ -1,0 +1,6 @@
+allowBuilds:
+  puppeteer: true
+  sharp: true
+overrides:
+  basic-ftp: ^6.0.0
+  css-what: ^8.0.0
